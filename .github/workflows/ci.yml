@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# The database is a disposable service container, so these values protect nothing.
+env:
+  TEST_DATABASE_URL: postgresql://placement:placement@localhost:5432/placement_test
+  E2E_DATABASE_URL: postgresql://placement:placement@localhost:5432/placement_e2e
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: placement
+          POSTGRES_PASSWORD: placement
+          POSTGRES_DB: placement_test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U placement" --health-interval 2s --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install uv==0.11.32
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+      - name: API description is current
+        run: uv run python -m app.cli openapi && git diff --exit-code ../docs/openapi.json
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: API types are current
+        run: npm run api:types && git diff --exit-code src/api/schema.d.ts
+      - run: npm run build
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: placement
+          POSTGRES_PASSWORD: placement
+          POSTGRES_DB: placement_e2e
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U placement" --health-interval 2s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: pip install uv==0.11.32
+      - run: uv sync --frozen
+        working-directory: backend
+      - run: npm ci && npm run build && npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run e2e
+        working-directory: frontend
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+          retention-days: 7
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and start the production image with one command
+        run: docker compose up --build --wait --wait-timeout 120
+      - run: curl --fail --silent --show-error http://localhost:8000/readyz
+      - run: docker compose logs app
+        if: always()
