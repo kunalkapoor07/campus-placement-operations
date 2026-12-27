@@ -7,7 +7,7 @@ spreadsheets and reporting on the result.
 > employer, drive and application is fictional. It is not affiliated with, or endorsed by, any
 > institute.
 
-**Live demo:** not deployed yet. [docs/deployment.md](docs/deployment.md) has the steps.
+**Live demo:** <https://campus-placement-operations.vercel.app>. It is read-only and needs no account.
 
 ![Overview page with four KPIs, the review queue and upcoming deadlines](docs/screenshots/overview-desktop.png)
 
@@ -145,5 +145,7 @@ The short version is below. [docs/metrics.md](docs/metrics.md) has the full rule
 - There is no user management, password reset or single sign-on. Staff accounts come from environment
   variables.
 - Sign-in throttling is kept in memory, so each running instance counts separately.
+- The live demo runs on free plans. The first visit after a quiet spell is slower, because the server
+  has to start again.
 - Résumés are not stored. A review covers the record, not a document.
 - The synthetic data is not modelled on any real placement season, so its rates say nothing about one.
