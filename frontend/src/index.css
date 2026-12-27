@@ -1,0 +1,111 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/public-sans';
+
+@theme {
+  --font-sans: 'Public Sans Variable', system-ui, sans-serif;
+
+  --color-paper: #f7f6f1;
+  --color-sheet: #fffefb;
+  --color-well: #efede5;
+  --color-rule: #dcd9ce;
+  --color-rule-strong: #8b8d8c;
+  --color-ink: #14233b;
+  --color-ink-soft: #526077;
+  --color-accent: #0e6872;
+  --color-accent-deep: #0a4f57;
+  --color-accent-wash: #dcecea;
+
+  --color-amber-ink: #744700;
+  --color-amber-wash: #fcefcf;
+  --color-red-ink: #9a2117;
+  --color-red-wash: #fae3de;
+  --color-red-mark: #c4392b;
+  --color-plum-ink: #67327c;
+  --color-plum-wash: #f1e6f4;
+  --color-blue-ink: #1b4c82;
+  --color-blue-wash: #e0ebf7;
+  --color-green-ink: #1d5c30;
+  --color-green-wash: #dff0e1;
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-ink font-sans text-[0.9375rem] leading-normal antialiased;
+  }
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  h1:focus {
+    outline: none;
+  }
+  ::selection {
+    background: var(--color-accent-wash);
+  }
+}
+
+@layer components {
+  .control {
+    @apply bg-sheet border-rule-strong text-ink h-10 min-w-0 rounded-md border px-3 text-sm;
+  }
+  .control[aria-invalid='true'] {
+    border-color: var(--color-red-mark);
+  }
+  .sheet {
+    @apply bg-sheet border-rule rounded-lg border;
+  }
+  .data-table {
+    @apply w-full text-left text-sm;
+  }
+  .data-table thead th {
+    @apply text-ink-soft border-rule border-b px-3 py-2.5 sm:px-4 align-bottom text-xs font-semibold;
+  }
+  .data-table tbody :is(td, th) {
+    @apply border-rule border-b px-3 py-3 sm:px-4 align-top font-normal;
+  }
+  .data-table tbody tr:last-child :is(td, th) {
+    border-bottom: 0;
+  }
+  .data-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .link {
+    @apply text-accent-deep font-medium underline decoration-from-font underline-offset-3;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.animate-sheet {
+  animation: sheet-in 160ms ease-out;
+}
+.animate-fade {
+  animation: fade-in 120ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
