@@ -1,0 +1,2887 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Campus Placement Operations API",
+    "description": "Independent portfolio project. Every student, employer, drive and application is synthetic. Reads are public; writes need a staff session.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "tags": [
+          "operations"
+        ],
+        "summary": "Health",
+        "description": "Liveness. No database call, so a brief database outage does not restart the app.",
+        "operationId": "health_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Expected failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/readyz": {
+      "get": {
+        "tags": [
+          "operations"
+        ],
+        "summary": "Ready",
+        "operationId": "ready_readyz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Readiness"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Expected failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/session": {
+      "get": {
+        "tags": [
+          "session"
+        ],
+        "summary": "Current Session",
+        "operationId": "current_session_api_session_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionInfo"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Expected failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "session"
+        ],
+        "summary": "Login",
+        "operationId": "login_api_session_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionInfo"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Expected failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "session"
+        ],
+        "summary": "Logout",
+        "operationId": "logout_api_session_delete",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionInfo"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Expected failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/meta": {
+      "get": {
+        "tags": [
+          "records"
+        ],
+        "summary": "Meta",
+        "operationId": "meta_api_meta_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meta"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Expected failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/verification": {
+      "get": {
+        "tags": [
+          "records"
+        ],
+        "summary": "Verification Queue",
+        "operationId": "verification_queue_api_verification_get",
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "pending",
+                "overdue",
+                "needs_correction"
+              ],
+              "type": "string",
+              "default": "pending",
+              "title": "View"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 60,
+              "default": "",
+              "title": "Search"
+            }
+          },
+          {
+            "name": "drive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Drive"
+            }
+          },
+          {
+            "name": "reviewer",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reviewer"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "oldest",
+                "overdue",
+                "newest"
+              ],
+              "type": "string",
+              "default": "overdue",
+              "title": "Sort"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ApplicationRow_"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Expected failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/drives": {
+      "get": {
+        "tags": [
+          "records"
+        ],
+        "summary": "List Drives",
+        "operationId": "list_drives_api_drives_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "all",
+                "upcoming",
+                "open",
+                "closed",
+                "completed"
+              ],
+              "type": "string",
+              "default": "all",
+              "title": "Status"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 60,
+              "default": "",
+              "title": "Search"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "date_asc",
+                "date_desc",
+                "applications"
+              ],
+              "type": "string",
+              "default": "date_desc",
+              "title": "Sort"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_DriveRow_"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Expected failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/drives/{code}": {
+      "get": {
+        "tags": [
+          "records"
+        ],
+        "summary": "Drive Detail",
+        "operationId": "drive_detail_api_drives__code__get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriveDetail"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Expected failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/drives/{code}/applications": {
+      "get": {
+        "tags": [
+          "records"
+        ],
+        "summary": "Drive Applications",
+        "operationId": "drive_applications_api_drives__code__applications_get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Stage"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stage"
+            }
+          },
+          {
+            "name": "needs_correction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Needs Correction"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 60,
+              "default": "",
+              "title": "Search"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ApplicationRow_"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Expected failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/applications/{application_id}": {
+      "get": {
+        "tags": [
+          "records"
+        ],
+        "summary": "Application Detail",
+        "operationId": "application_detail_api_applications__application_id__get",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationDetail"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Expected failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/applications/{application_id}/actions": {
+      "post": {
+        "tags": [
+          "records"
+        ],
+        "summary": "Act On Application",
+        "description": "Role checks live in the transition table, next to the states they guard.",
+        "operationId": "act_on_application_api_applications__application_id__actions_post",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationDetail"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Expected failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports": {
+      "get": {
+        "tags": [
+          "imports"
+        ],
+        "summary": "Import History",
+        "operationId": "import_history_api_imports_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ImportResult"
+                  },
+                  "type": "array",
+                  "title": "Response Import History Api Imports Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Expected failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "imports"
+        ],
+        "summary": "Commit Import",
+        "operationId": "commit_import_api_imports_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_commit_import_api_imports_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResult"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Expected failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/samples": {
+      "get": {
+        "tags": [
+          "imports"
+        ],
+        "summary": "List Samples",
+        "operationId": "list_samples_api_imports_samples_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SampleFile"
+                  },
+                  "type": "array",
+                  "title": "Response List Samples Api Imports Samples Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Expected failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/samples/{name}": {
+      "get": {
+        "tags": [
+          "imports"
+        ],
+        "summary": "Download Sample",
+        "operationId": "download_sample_api_imports_samples__name__get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "4XX": {
+            "description": "Expected failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/samples/{name}/preview": {
+      "get": {
+        "tags": [
+          "imports"
+        ],
+        "summary": "Preview Sample",
+        "description": "The public dry run. A GET on a bundled file, so it runs in a read-only transaction.",
+        "operationId": "preview_sample_api_imports_samples__name__preview_get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreview"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Expected failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/preview": {
+      "post": {
+        "tags": [
+          "imports"
+        ],
+        "summary": "Preview Upload",
+        "operationId": "preview_upload_api_imports_preview_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_preview_upload_api_imports_preview_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreview"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Expected failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/overview": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Overview",
+        "operationId": "overview_api_overview_get",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "name": "cutoff",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cutoff"
+            }
+          },
+          {
+            "name": "drive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Drive"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Expected failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reports": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Report Bundle",
+        "operationId": "report_bundle_api_reports_get",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "name": "cutoff",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cutoff"
+            }
+          },
+          {
+            "name": "drive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Drive"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportBundle"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Expected failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reports/{name}.csv": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Export Report",
+        "description": "Aggregate exports built from the same functions as the dashboard, so totals reconcile.",
+        "operationId": "export_report_api_reports__name__csv_get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "funnel",
+                "turnaround",
+                "backlog",
+                "offers"
+              ],
+              "type": "string",
+              "title": "Name"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "name": "cutoff",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cutoff"
+            }
+          },
+          {
+            "name": "drive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Drive"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "4XX": {
+            "description": "Expected failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Action": {
+        "type": "string",
+        "enum": [
+          "verify",
+          "return_for_correction",
+          "resubmit",
+          "shortlist",
+          "interview",
+          "offer",
+          "reject",
+          "withdraw"
+        ],
+        "title": "Action"
+      },
+      "ActionOption": {
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/Action"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "reason_required": {
+            "type": "boolean",
+            "title": "Reason Required"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action",
+          "label",
+          "reason_required"
+        ],
+        "title": "ActionOption"
+      },
+      "ActionRequest": {
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/Action"
+          },
+          "expected_version": {
+            "type": "integer",
+            "title": "Expected Version"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action",
+          "expected_version"
+        ],
+        "title": "ActionRequest"
+      },
+      "ApplicationDetail": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "student": {
+            "type": "string",
+            "title": "Student"
+          },
+          "programme": {
+            "type": "string",
+            "title": "Programme"
+          },
+          "drive": {
+            "type": "string",
+            "title": "Drive"
+          },
+          "employer": {
+            "type": "string",
+            "title": "Employer"
+          },
+          "role_title": {
+            "type": "string",
+            "title": "Role Title"
+          },
+          "drive_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Drive Date"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/Stage"
+          },
+          "review_state": {
+            "$ref": "#/components/schemas/ReviewState"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Submitted At"
+          },
+          "queue_entered_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queue Entered At"
+          },
+          "review_due_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Due At"
+          },
+          "overdue": {
+            "type": "boolean",
+            "title": "Overdue"
+          },
+          "age_business_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Business Days"
+          },
+          "reviewer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/Channel"
+          },
+          "graduation_year": {
+            "type": "integer",
+            "title": "Graduation Year"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          },
+          "import_file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Import File"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryEntry"
+            },
+            "type": "array",
+            "title": "History"
+          },
+          "available_actions": {
+            "items": {
+              "$ref": "#/components/schemas/ActionOption"
+            },
+            "type": "array",
+            "title": "Available Actions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "reference",
+          "student",
+          "programme",
+          "drive",
+          "employer",
+          "role_title",
+          "drive_date",
+          "stage",
+          "review_state",
+          "status_label",
+          "submitted_at",
+          "queue_entered_at",
+          "review_due_at",
+          "overdue",
+          "age_business_days",
+          "reviewer",
+          "channel",
+          "graduation_year",
+          "review_note",
+          "import_file",
+          "version",
+          "history",
+          "available_actions"
+        ],
+        "title": "ApplicationDetail"
+      },
+      "ApplicationRow": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "student": {
+            "type": "string",
+            "title": "Student"
+          },
+          "programme": {
+            "type": "string",
+            "title": "Programme"
+          },
+          "drive": {
+            "type": "string",
+            "title": "Drive"
+          },
+          "employer": {
+            "type": "string",
+            "title": "Employer"
+          },
+          "role_title": {
+            "type": "string",
+            "title": "Role Title"
+          },
+          "drive_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Drive Date"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/Stage"
+          },
+          "review_state": {
+            "$ref": "#/components/schemas/ReviewState"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Submitted At"
+          },
+          "queue_entered_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queue Entered At"
+          },
+          "review_due_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Due At"
+          },
+          "overdue": {
+            "type": "boolean",
+            "title": "Overdue"
+          },
+          "age_business_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Business Days"
+          },
+          "reviewer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "reference",
+          "student",
+          "programme",
+          "drive",
+          "employer",
+          "role_title",
+          "drive_date",
+          "stage",
+          "review_state",
+          "status_label",
+          "submitted_at",
+          "queue_entered_at",
+          "review_due_at",
+          "overdue",
+          "age_business_days",
+          "reviewer"
+        ],
+        "title": "ApplicationRow"
+      },
+      "BacklogBucket": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "overdue": {
+            "type": "boolean",
+            "title": "Overdue"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "count",
+          "overdue"
+        ],
+        "title": "BacklogBucket"
+      },
+      "BacklogReport": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "overdue": {
+            "type": "integer",
+            "title": "Overdue"
+          },
+          "buckets": {
+            "items": {
+              "$ref": "#/components/schemas/BacklogBucket"
+            },
+            "type": "array",
+            "title": "Buckets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "overdue",
+          "buckets"
+        ],
+        "title": "BacklogReport"
+      },
+      "Body_commit_import_api_imports_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "expected_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Sha256"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 8,
+            "title": "Idempotency Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "expected_sha256",
+          "idempotency_key"
+        ],
+        "title": "Body_commit_import_api_imports_post"
+      },
+      "Body_preview_upload_api_imports_preview_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_preview_upload_api_imports_preview_post"
+      },
+      "Channel": {
+        "type": "string",
+        "enum": [
+          "portal",
+          "department",
+          "coordinator"
+        ],
+        "title": "Channel"
+      },
+      "CurrentUser": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "csrf_token": {
+            "type": "string",
+            "title": "Csrf Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "display_name",
+          "role",
+          "csrf_token"
+        ],
+        "title": "CurrentUser"
+      },
+      "DriveDetail": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "employer": {
+            "type": "string",
+            "title": "Employer"
+          },
+          "sector": {
+            "type": "string",
+            "title": "Sector"
+          },
+          "role_title": {
+            "type": "string",
+            "title": "Role Title"
+          },
+          "drive_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Drive Date"
+          },
+          "application_deadline": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Application Deadline"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed",
+              "completed"
+            ],
+            "title": "Status"
+          },
+          "application_count": {
+            "type": "integer",
+            "title": "Application Count"
+          },
+          "pending_count": {
+            "type": "integer",
+            "title": "Pending Count"
+          },
+          "next_milestone": {
+            "type": "string",
+            "title": "Next Milestone"
+          },
+          "stage_counts": {
+            "items": {
+              "$ref": "#/components/schemas/StageCount"
+            },
+            "type": "array",
+            "title": "Stage Counts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "employer",
+          "sector",
+          "role_title",
+          "drive_date",
+          "application_deadline",
+          "status",
+          "application_count",
+          "pending_count",
+          "next_milestone",
+          "stage_counts"
+        ],
+        "title": "DriveDetail"
+      },
+      "DriveFunnelRow": {
+        "properties": {
+          "drive": {
+            "type": "string",
+            "title": "Drive"
+          },
+          "employer": {
+            "type": "string",
+            "title": "Employer"
+          },
+          "submitted": {
+            "type": "integer",
+            "title": "Submitted"
+          },
+          "verified": {
+            "type": "integer",
+            "title": "Verified"
+          },
+          "shortlisted": {
+            "type": "integer",
+            "title": "Shortlisted"
+          },
+          "interview": {
+            "type": "integer",
+            "title": "Interview"
+          },
+          "offered": {
+            "type": "integer",
+            "title": "Offered"
+          }
+        },
+        "type": "object",
+        "required": [
+          "drive",
+          "employer",
+          "submitted",
+          "verified",
+          "shortlisted",
+          "interview",
+          "offered"
+        ],
+        "title": "DriveFunnelRow"
+      },
+      "DriveRow": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "employer": {
+            "type": "string",
+            "title": "Employer"
+          },
+          "sector": {
+            "type": "string",
+            "title": "Sector"
+          },
+          "role_title": {
+            "type": "string",
+            "title": "Role Title"
+          },
+          "drive_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Drive Date"
+          },
+          "application_deadline": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Application Deadline"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed",
+              "completed"
+            ],
+            "title": "Status"
+          },
+          "application_count": {
+            "type": "integer",
+            "title": "Application Count"
+          },
+          "pending_count": {
+            "type": "integer",
+            "title": "Pending Count"
+          },
+          "next_milestone": {
+            "type": "string",
+            "title": "Next Milestone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "employer",
+          "sector",
+          "role_title",
+          "drive_date",
+          "application_deadline",
+          "status",
+          "application_count",
+          "pending_count",
+          "next_milestone"
+        ],
+        "title": "DriveRow"
+      },
+      "ErrorBody": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "details": {
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorBody"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse"
+      },
+      "EventType": {
+        "type": "string",
+        "enum": [
+          "submitted",
+          "queued",
+          "verified",
+          "returned",
+          "resubmitted",
+          "stage_changed"
+        ],
+        "title": "EventType"
+      },
+      "FunnelReport": {
+        "properties": {
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/FunnelStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "by_drive": {
+            "items": {
+              "$ref": "#/components/schemas/DriveFunnelRow"
+            },
+            "type": "array",
+            "title": "By Drive"
+          }
+        },
+        "type": "object",
+        "required": [
+          "steps",
+          "by_drive"
+        ],
+        "title": "FunnelReport"
+      },
+      "FunnelStep": {
+        "properties": {
+          "stage": {
+            "$ref": "#/components/schemas/Stage"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "share_of_submitted": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Of Submitted"
+          },
+          "share_of_previous": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Of Previous"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stage",
+          "count",
+          "share_of_submitted",
+          "share_of_previous"
+        ],
+        "title": "FunnelStep"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          },
+          "commit": {
+            "type": "string",
+            "title": "Commit"
+          },
+          "environment": {
+            "type": "string",
+            "title": "Environment"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "commit",
+          "environment"
+        ],
+        "title": "Health"
+      },
+      "Highlights": {
+        "properties": {
+          "overdue_application_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overdue Application Id"
+          },
+          "upcoming_drive": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upcoming Drive"
+          }
+        },
+        "type": "object",
+        "required": [
+          "overdue_application_id",
+          "upcoming_drive"
+        ],
+        "title": "Highlights"
+      },
+      "HistoryEntry": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "event_type": {
+            "$ref": "#/components/schemas/EventType"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "from_stage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Stage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "to_stage": {
+            "$ref": "#/components/schemas/Stage"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          },
+          "turnaround_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnaround Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "event_type",
+          "title",
+          "from_stage",
+          "to_stage",
+          "reason",
+          "actor",
+          "occurred_at",
+          "turnaround_hours"
+        ],
+        "title": "HistoryEntry"
+      },
+      "ImportPreview": {
+        "properties": {
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "valid": {
+            "type": "integer",
+            "title": "Valid"
+          },
+          "duplicate": {
+            "type": "integer",
+            "title": "Duplicate"
+          },
+          "invalid": {
+            "type": "integer",
+            "title": "Invalid"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/PreviewRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file_name",
+          "sha256",
+          "total",
+          "valid",
+          "duplicate",
+          "invalid",
+          "rows"
+        ],
+        "title": "ImportPreview"
+      },
+      "ImportResult": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "created_by": {
+            "type": "string",
+            "title": "Created By"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "saved": {
+            "type": "integer",
+            "title": "Saved"
+          },
+          "duplicate": {
+            "type": "integer",
+            "title": "Duplicate"
+          },
+          "invalid": {
+            "type": "integer",
+            "title": "Invalid"
+          },
+          "replayed": {
+            "type": "boolean",
+            "title": "Replayed",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "file_name",
+          "created_at",
+          "created_by",
+          "total",
+          "saved",
+          "duplicate",
+          "invalid"
+        ],
+        "title": "ImportResult"
+      },
+      "LoginRequest": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "LoginRequest"
+      },
+      "Meta": {
+        "properties": {
+          "dataset_label": {
+            "type": "string",
+            "title": "Dataset Label"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "title": "As Of"
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
+          },
+          "semester_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Semester Start"
+          },
+          "semester_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Semester End"
+          },
+          "clock_mode": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "live"
+            ],
+            "title": "Clock Mode"
+          },
+          "presets": {
+            "items": {
+              "$ref": "#/components/schemas/PeriodPreset"
+            },
+            "type": "array",
+            "title": "Presets"
+          },
+          "drives": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Drives"
+          },
+          "reviewers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reviewers"
+          },
+          "highlights": {
+            "$ref": "#/components/schemas/Highlights"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dataset_label",
+          "as_of",
+          "today",
+          "semester_start",
+          "semester_end",
+          "clock_mode",
+          "presets",
+          "drives",
+          "reviewers",
+          "highlights"
+        ],
+        "title": "Meta"
+      },
+      "OfferDriveRow": {
+        "properties": {
+          "drive": {
+            "type": "string",
+            "title": "Drive"
+          },
+          "employer": {
+            "type": "string",
+            "title": "Employer"
+          },
+          "issued": {
+            "type": "integer",
+            "title": "Issued"
+          },
+          "standing": {
+            "type": "integer",
+            "title": "Standing"
+          },
+          "withdrawn": {
+            "type": "integer",
+            "title": "Withdrawn"
+          }
+        },
+        "type": "object",
+        "required": [
+          "drive",
+          "employer",
+          "issued",
+          "standing",
+          "withdrawn"
+        ],
+        "title": "OfferDriveRow"
+      },
+      "OfferReport": {
+        "properties": {
+          "issued": {
+            "type": "integer",
+            "title": "Issued"
+          },
+          "standing": {
+            "type": "integer",
+            "title": "Standing"
+          },
+          "withdrawn": {
+            "type": "integer",
+            "title": "Withdrawn"
+          },
+          "standing_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standing Share"
+          },
+          "students_with_offer": {
+            "type": "integer",
+            "title": "Students With Offer"
+          },
+          "by_drive": {
+            "items": {
+              "$ref": "#/components/schemas/OfferDriveRow"
+            },
+            "type": "array",
+            "title": "By Drive"
+          }
+        },
+        "type": "object",
+        "required": [
+          "issued",
+          "standing",
+          "withdrawn",
+          "standing_share",
+          "students_with_offer",
+          "by_drive"
+        ],
+        "title": "OfferReport"
+      },
+      "Overview": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "title": "As Of"
+          },
+          "pending_verification": {
+            "type": "integer",
+            "title": "Pending Verification"
+          },
+          "overdue_reviews": {
+            "type": "integer",
+            "title": "Overdue Reviews"
+          },
+          "upcoming_drives": {
+            "type": "integer",
+            "title": "Upcoming Drives"
+          },
+          "offers_in_period": {
+            "type": "integer",
+            "title": "Offers In Period"
+          },
+          "queue": {
+            "items": {
+              "$ref": "#/components/schemas/ApplicationRow"
+            },
+            "type": "array",
+            "title": "Queue"
+          },
+          "deadlines": {
+            "items": {
+              "$ref": "#/components/schemas/DriveRow"
+            },
+            "type": "array",
+            "title": "Deadlines"
+          },
+          "funnel": {
+            "$ref": "#/components/schemas/FunnelReport"
+          },
+          "turnaround": {
+            "$ref": "#/components/schemas/TurnaroundReport"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "as_of",
+          "pending_verification",
+          "overdue_reviews",
+          "upcoming_drives",
+          "offers_in_period",
+          "queue",
+          "deadlines",
+          "funnel",
+          "turnaround"
+        ],
+        "title": "Overview"
+      },
+      "Page_ApplicationRow_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ApplicationRow"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "Page[ApplicationRow]"
+      },
+      "Page_DriveRow_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DriveRow"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "Page[DriveRow]"
+      },
+      "PeriodPreset": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "start",
+          "end"
+        ],
+        "title": "PeriodPreset"
+      },
+      "PreviewRow": {
+        "properties": {
+          "line": {
+            "type": "integer",
+            "title": "Line"
+          },
+          "student_id": {
+            "type": "string",
+            "title": "Student Id"
+          },
+          "drive_id": {
+            "type": "string",
+            "title": "Drive Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "duplicate",
+              "invalid"
+            ],
+            "title": "Status"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/RowErrorOut"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "line",
+          "student_id",
+          "drive_id",
+          "status",
+          "errors"
+        ],
+        "title": "PreviewRow"
+      },
+      "Readiness": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ready",
+            "title": "Status"
+          },
+          "database": {
+            "type": "string",
+            "const": "ok",
+            "title": "Database"
+          },
+          "migration": {
+            "type": "string",
+            "title": "Migration"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "database",
+          "migration"
+        ],
+        "title": "Readiness"
+      },
+      "ReportBundle": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          },
+          "cutoff": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Cutoff"
+          },
+          "drive": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drive"
+          },
+          "funnel": {
+            "$ref": "#/components/schemas/FunnelReport"
+          },
+          "turnaround": {
+            "$ref": "#/components/schemas/TurnaroundReport"
+          },
+          "backlog": {
+            "$ref": "#/components/schemas/BacklogReport"
+          },
+          "offers": {
+            "$ref": "#/components/schemas/OfferReport"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "cutoff",
+          "drive",
+          "funnel",
+          "turnaround",
+          "backlog",
+          "offers"
+        ],
+        "title": "ReportBundle"
+      },
+      "ReviewState": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "needs_correction",
+          "verified",
+          "closed"
+        ],
+        "title": "ReviewState"
+      },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "coordinator",
+          "reviewer"
+        ],
+        "title": "Role"
+      },
+      "RowErrorOut": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "message"
+        ],
+        "title": "RowErrorOut"
+      },
+      "SampleFile": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "title",
+          "description"
+        ],
+        "title": "SampleFile"
+      },
+      "SessionInfo": {
+        "properties": {
+          "user": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CurrentUser"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "user"
+        ],
+        "title": "SessionInfo"
+      },
+      "Stage": {
+        "type": "string",
+        "enum": [
+          "submitted",
+          "verified",
+          "shortlisted",
+          "interview",
+          "offered",
+          "rejected",
+          "withdrawn"
+        ],
+        "title": "Stage"
+      },
+      "StageCount": {
+        "properties": {
+          "stage": {
+            "$ref": "#/components/schemas/Stage"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stage",
+          "count"
+        ],
+        "title": "StageCount"
+      },
+      "TurnaroundReport": {
+        "properties": {
+          "decisions": {
+            "type": "integer",
+            "title": "Decisions"
+          },
+          "median_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Hours"
+          },
+          "within_target": {
+            "type": "integer",
+            "title": "Within Target"
+          },
+          "within_target_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Within Target Share"
+          },
+          "target_hours": {
+            "type": "number",
+            "title": "Target Hours"
+          },
+          "weeks": {
+            "items": {
+              "$ref": "#/components/schemas/TurnaroundWeek"
+            },
+            "type": "array",
+            "title": "Weeks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decisions",
+          "median_hours",
+          "within_target",
+          "within_target_share",
+          "target_hours",
+          "weeks"
+        ],
+        "title": "TurnaroundReport"
+      },
+      "TurnaroundWeek": {
+        "properties": {
+          "week_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Week Start"
+          },
+          "decisions": {
+            "type": "integer",
+            "title": "Decisions"
+          },
+          "median_hours": {
+            "type": "number",
+            "title": "Median Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "week_start",
+          "decisions",
+          "median_hours"
+        ],
+        "title": "TurnaroundWeek"
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
-"""Operational commands: python -m app.cli {migrate,seed,staff,samples,start}"""
+"""Operational commands: python -m app.cli {migrate,seed,staff,samples,openapi,start}"""
 
 import argparse
+import json
 import os
 import sys
 from pathlib import Path
@@ -76,6 +77,15 @@ def write_samples() -> None:
         print(f"Wrote {name}")
 
 
+def write_openapi() -> None:
+    """Refresh docs/openapi.json, the source of the frontend's types."""
+    from app.main import app
+
+    target = BACKEND.parent / "docs" / "openapi.json"
+    target.write_text(json.dumps(app.openapi(), indent=2) + "\n", encoding="utf-8")
+    print("Wrote docs/openapi.json")
+
+
 def start() -> None:
     """Container entry point: prepare the database, then hand over to uvicorn."""
     migrate()
@@ -92,6 +102,7 @@ COMMANDS = {
     "seed": load_seed,
     "staff": create_staff,
     "samples": write_samples,
+    "openapi": write_openapi,
     "start": start,
 }
 
