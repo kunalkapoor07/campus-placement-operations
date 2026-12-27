@@ -2,7 +2,8 @@
 
 The app is one Docker image plus a PostgreSQL database. The chosen host is Vercel, which builds the
 root `Dockerfile` with its container runtime (in beta when checked on 27 December 2026). The database
-is planned on Neon's free plan. Check both providers' current plans before you rely on them.
+is Prisma Postgres on its free plan, created from the Vercel dashboard. The free plan allows 100,000
+database operations a month across all of the account's Prisma databases.
 
 ## Settings
 
@@ -12,20 +13,22 @@ Set these in the Vercel project, for Production only.
 | --- | --- |
 | `ENVIRONMENT` | `production` (turns on secure cookies) |
 | `PORT` | `8000` |
-| `DATABASE_URL` | The Neon connection string, marked as sensitive |
+| `DATABASE_URL` | Added by Vercel when you connect the database, marked as sensitive |
 
 Do not set any `STAFF_*` variable on a public demo. Without them no one can sign in, so the site is
 read-only. `vercel.json` selects the container framework and the Singapore region. Create the database
-in Neon's Singapore region too, or change `regions` to match.
+in Singapore too, or change `regions` to match. Turn on **Automatically expose System Environment
+Variables**, so `/healthz` can report the commit.
 
 Keep the production database separate from the test databases, and do not give preview deployments the
 production `DATABASE_URL`.
 
 ## First deployment
 
-1. Create the Neon project and copy its connection string.
-2. Import the GitHub repository in Vercel and add the settings above.
-3. Deploy `main` once CI has passed on that commit.
+1. Import the GitHub repository in Vercel and add the settings above.
+2. In the project's **Storage** tab, create a Prisma Postgres database in Singapore and connect it to
+   Production only. Any PostgreSQL works if you set `DATABASE_URL` yourself.
+3. Push to `main`, or redeploy the latest commit. After that, every push to `main` deploys.
 
 ## What happens on start
 
