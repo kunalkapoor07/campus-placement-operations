@@ -1,0 +1,40 @@
+# Local only. Start with: docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: placement
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:-placement}
+      POSTGRES_DB: placement
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U placement -d placement"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: local
+      DATABASE_URL: postgresql://placement:${LOCAL_DB_PASSWORD:-placement}@db:5432/placement
+      CLOCK_MODE: ${CLOCK_MODE:-demo}
+      # Optional. Copy .env.example to .env to create local staff accounts.
+      STAFF_COORDINATOR_USERNAME: ${STAFF_COORDINATOR_USERNAME:-}
+      STAFF_COORDINATOR_PASSWORD: ${STAFF_COORDINATOR_PASSWORD:-}
+      STAFF_REVIEWER_USERNAME: ${STAFF_REVIEWER_USERNAME:-}
+      STAFF_REVIEWER_PASSWORD: ${STAFF_REVIEWER_PASSWORD:-}
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+volumes:
+  db-data:
